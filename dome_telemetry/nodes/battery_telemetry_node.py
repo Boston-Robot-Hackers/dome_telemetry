@@ -2,21 +2,49 @@
 # battery_telemetry_node — ROS2 node: read INA219 UPS, publish /telemetry/battery
 # Author: Pito Salas and Claude Code
 # Open Source Under MIT license
-"""Feature F20 standalone battery telemetry node.
+"""Feature F01/F20 standalone battery telemetry node.
 
 Opens the INA219 once at startup (fail-soft: logs a warning and stays up with
 no publishes if the device is absent, matching dome_control's TelemetryNode
-pattern). On a single 60s timer, reads UPS stats and publishes a stamped
-BatteryStats on /telemetry/battery. No CSV logging, no other timers, no other
-topics -- designed for near-zero robot impact.
+pattern). Runs two independent timers: a publish timer (default 10s) that
+publishes a stamped BatteryStats on /telemetry/battery, and a file-append
+timer (default 60s) that appends one JSON-lines record to a daily telemetry
+file under DOME_HOME. Each timer reads the UPS on its own -- no cached
+reading is shared between them.
 """
+
+import json
+import os
+import time
+
 import rclpy
+from dome_telemetry_msgs.msg import BatteryStats
 from rclpy.node import Node
 
 from dome_telemetry.ups_status import SocEstimator, read_ups_stats
-from dome_telemetry_msgs.msg import BatteryStats
 
-PUBLISH_INTERVAL_S = 60.0
+DEFAULT_PUBLISH_INTERVAL_S = 10.0
+DEFAULT_FILE_APPEND_INTERVAL_S = 60.0
+
+
+def dome_home() -> str:
+    """Return DOME_HOME path, expanding ~ if needed. Default: ~/.dome."""
+    return os.path.expanduser(os.environ.get("DOME_HOME", "~/.dome"))
+
+
+def telemetry_file_path(now_fn=time.localtime) -> str:
+    """Return today's telemetry file path, creating telemetry/ if missing.
+
+    Re-derives the mm-dd date from now_fn() on every call, so callers that
+    invoke this once per append tick get automatic midnight rollover.
+    now_fn defaults to time.localtime (wall-clock calendar date) rather than
+    the node's ROS clock, since sim time has no fixed relationship to the
+    calendar date a telemetry file should roll over on. Injectable for tests.
+    """
+    telemetry_dir = os.path.join(dome_home(), "telemetry")
+    os.makedirs(telemetry_dir, exist_ok=True)
+    date_str = time.strftime("%m-%d", now_fn())
+    return os.path.join(telemetry_dir, f"{date_str}-telemetry")
 
 
 def build_battery_stats(ups, clock):
@@ -30,24 +58,48 @@ def build_battery_stats(ups, clock):
     return msg
 
 
+def build_telemetry_record(ups, clock) -> str:
+    """Return one JSON object (single line) for the given UpsStats snapshot."""
+    stamp = clock.now().to_msg()
+    record = {
+        "timestamp": {"sec": stamp.sec, "nanosec": stamp.nanosec},
+        "bus_voltage_v": float(ups.bus_voltage_v),
+        "current_a": float(ups.current_a),
+        "power_w": float(ups.power_w),
+        "percent": float(ups.percent),
+    }
+    return json.dumps(record)
+
+
 class BatteryTelemetryNode(Node):
-    """Read the INA219 UPS on a 60s timer and publish /telemetry/battery."""
+    """Read the INA219 UPS on two independent timers: publish and file-append."""
 
     def __init__(self):
         super().__init__("battery_telemetry")
+        self.declare_parameter("publish_interval_s", DEFAULT_PUBLISH_INTERVAL_S)
+        self.declare_parameter("file_append_interval_s", DEFAULT_FILE_APPEND_INTERVAL_S)
+        self.publish_interval_s = self.get_parameter("publish_interval_s").value
+        self.file_append_interval_s = self.get_parameter("file_append_interval_s").value
+
         self.pub = self.create_publisher(BatteryStats, "/telemetry/battery", 10)
         self.estimator = SocEstimator()
         self.ina = None
         try:
             from dome_telemetry.ups_status import INA219
+
             self.ina = INA219(addr=0x41)
             self.get_logger().info("UPS INA219 opened")
         except Exception as exc:  # noqa: BLE001 -- hardware optional
             self.get_logger().warn(f"UPS telemetry unavailable: {exc}")
 
-        self.timer = self.create_timer(PUBLISH_INTERVAL_S, self.tick)
+        self.publish_timer = self.create_timer(
+            self.publish_interval_s, self.publish_tick
+        )
+        self.append_timer = self.create_timer(
+            self.file_append_interval_s, self.append_tick
+        )
 
-    def tick(self):
+    def publish_tick(self):
         if self.ina is None:
             return
         try:
@@ -56,6 +108,17 @@ class BatteryTelemetryNode(Node):
             self.get_logger().warn(f"UPS read failed: {exc}")
             return
         self.pub.publish(build_battery_stats(stats, self.get_clock()))
+
+    def append_tick(self):
+        if self.ina is None:
+            return
+        try:
+            stats = read_ups_stats(self.ina, self.estimator)
+        except Exception as exc:  # noqa: BLE001
+            self.get_logger().warn(f"UPS read failed: {exc}")
+            return
+        with open(telemetry_file_path(), "a") as telemetry_file:
+            telemetry_file.write(build_telemetry_record(stats, self.get_clock()) + "\n")
 
 
 def main(args=None):

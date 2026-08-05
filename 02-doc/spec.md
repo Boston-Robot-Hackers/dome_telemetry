@@ -8,12 +8,22 @@ on, and no dependency on, the rest of the robot's software stack.
 
 - Read the INA219 UPS (current/power monitor) over I2C.
 - Publish `dome_telemetry_msgs/BatteryStats` (header + `bus_voltage_v`,
-  `current_a`, `power_w`, `percent`) on `/telemetry/battery` once every 60
-  seconds.
-- Nothing else: no CSV logging, no other sensor sources, no dependency on
-  the control/vision/voice stack being up.
+  `current_a`, `power_w`, `percent`) on `/telemetry/battery` on a
+  configurable timer, default 10 seconds (`publish_interval_s` param).
+- Append each reading as one JSON-lines record to
+  `$DOME_HOME/telemetry/mm-dd-telemetry` on a second, independent
+  configurable timer, default 60 seconds (`file_append_interval_s` param).
+  The publish and append timers each read the UPS independently — they do
+  not share a cached reading. `$DOME_HOME` defaults to `~/.dome`, matching
+  the `dome_home()` helper convention in `dome_nav/utils.py`. The
+  `telemetry/` directory is created if missing. The filename is re-derived
+  from the current date on every append tick, so it rolls over to a new
+  file automatically at midnight.
+- No other sensor sources, no dependency on the control/vision/voice stack
+  being up.
 - Fail-soft: if the INA219 cannot be opened (device absent, I2C not wired),
-  the node logs a warning and stays alive with no publishes.
+  the node logs a warning and stays alive with no publishes and no file
+  appends.
 
 ## Non-Goals
 
@@ -21,8 +31,8 @@ on, and no dependency on, the rest of the robot's software stack.
 - Combining with other robot telemetry — that's `dome_control`'s
   `TelemetryNode`, which subscribes to `/telemetry/battery` for its
   combined `/telemetry` topic.
-- Configurable publish interval or I2C address — currently fixed constants;
-  add only if a real need arises.
+- Configurable I2C address — still a fixed constant; add only if a real
+  need arises.
 
 ## Launch
 

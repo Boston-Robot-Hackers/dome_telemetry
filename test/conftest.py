@@ -5,6 +5,7 @@ Injects minimal fake ROS2/message modules so tests can import dome_telemetry
 modules without a ROS2 installation. Must run before any test module imports
 that trigger rclpy or dome_telemetry_msgs.
 """
+
 import sys
 from types import ModuleType
 from unittest.mock import Mock
@@ -14,13 +15,27 @@ def _inject_fake_ros2():
     if "rclpy" in sys.modules:
         return
 
-    fake_node_class = type("Node", (), {
-        "__init__": lambda self, name: None,
-        "create_publisher": lambda *a, **kw: Mock(),
-        "create_timer": lambda *a, **kw: Mock(),
-        "get_logger": lambda self: Mock(),
-        "get_clock": lambda self: Mock(),
-    })
+    def _declare_parameter(self, name, default_value):
+        if not hasattr(self, "_fake_params"):
+            self._fake_params = {}
+        self._fake_params[name] = default_value
+
+    def _get_parameter(self, name):
+        return Mock(value=self._fake_params[name])
+
+    fake_node_class = type(
+        "Node",
+        (),
+        {
+            "__init__": lambda self, name: None,
+            "create_publisher": lambda *a, **kw: Mock(),
+            "create_timer": lambda *a, **kw: Mock(),
+            "get_logger": lambda self: Mock(),
+            "get_clock": lambda self: Mock(),
+            "declare_parameter": _declare_parameter,
+            "get_parameter": _get_parameter,
+        },
+    )
 
     fake_rclpy = ModuleType("rclpy")
     fake_rclpy.init = Mock()

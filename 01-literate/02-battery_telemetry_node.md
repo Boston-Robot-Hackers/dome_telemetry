@@ -1,35 +1,31 @@
 ---
-version: "1.0"
-generated: "2026-08-04"
+version: "1.1"
+generated: "2026-08-05"
 ---
 
-# battery_telemetry_node: Standalone Battery Publisher
+# battery_telemetry_node: Standalone Battery Publisher + Logger
 
 `battery_telemetry_node.py` is the entire runtime surface of the
-`dome_telemetry` package (feature F20): one node, one 60-second timer, one
-topic. It exists to pull battery telemetry out of `dome_control`'s combined
-`/telemetry` collector and give it its own hardware owner, launched
-independently of the control/vision/voice stack.
+`dome_telemetry` package (features F20, F01): one node, two independent
+timers, one topic, one daily log file. It exists to pull battery telemetry
+out of `dome_control`'s combined `/telemetry` collector and give it its own
+hardware owner, launched independently of the control/vision/voice stack.
 
 ## Why a Separate Package
 
 Before F20, `dome_control`'s `TelemetryNode` opened the INA219 directly and
-read it on every publish tick (default 1 Hz). That coupled UPS availability
-to the control stack's uptime, and re-read a value that barely changes
-between ticks — a 3S LiPo's charge state does not move meaningfully faster
-than once a minute.
+read it on every publish tick. That coupled UPS availability to the control
+stack's uptime.
 
 `dome_telemetry` is launched with `gendrv.launch.py` (hardware driver
 bringup), so it starts whenever the robot's drivers start, regardless of
-whether `dome_control`, `dome_vision`, or `dome_voice` are up. This mirrors
-the existing pattern for OAK stats: a hardware device has exactly one owner,
-and other consumers subscribe to that owner's topic rather than opening the
-device themselves.
+whether `dome_control`, `dome_vision`, or `dome_voice` are up.
 
 ```mermaid
 graph LR
     INA219[INA219 UPS] -->|owns| BTN[BatteryTelemetryNode]
-    BTN -->|/telemetry/battery, 60s| TN[dome_control TelemetryNode]
+    BTN -->|/telemetry/battery, publish_interval_s| TN[dome_control TelemetryNode]
+    BTN -->|append, file_append_interval_s| FILE[DOME_HOME/telemetry/mm-dd-telemetry]
     TN -->|/telemetry, publish_rate_hz| Foxglove
 ```
 
@@ -38,8 +34,8 @@ graph LR
 The node follows the same fail-soft pattern as `dome_control`'s old
 `UpsReader`: opening the INA219 is attempted once at construction time, and
 if it raises (device absent, I2C bus not wired), the node logs a warning and
-stays alive with `self.ina = None`. No exception propagates and no publish
-occurs until — potentially never — the hardware becomes available in a
+stays alive with `self.ina = None`. Both timers below share this guard:
+neither publishes nor appends until the hardware becomes available in a
 future run.
 
 ```python
@@ -52,68 +48,91 @@ except Exception as exc:  # noqa: BLE001 -- hardware optional
     self.get_logger().warn(f"UPS telemetry unavailable: {exc}")
 ```
 
-`tick()` mirrors this: it returns early if `self.ina is None`, and catches
-read failures the same way, so a transient I2C error on one tick does not
-crash the node or stop future 60s attempts.
+## Two Independent Timers
 
-## One Timer, One Message
-
-Unlike `dome_control`'s `TelemetryNode` — which runs a publish timer and a
-separate CSV-logging timer — `BatteryTelemetryNode` has exactly one timer at
-a fixed 60-second interval. There is no configuration file, no CSV logging,
-and no other topics. This is a deliberate minimalism: the feature spec calls
-for "near-zero robot impact," and every additional timer, file write, or
-config parameter is another thing that can go wrong on hardware that should
-be a background utility.
+`BatteryTelemetryNode` runs two `create_timer` calls, each with its own
+configurable interval and its own UPS read — neither shares a cached
+reading with the other, so a slow file-append tick can't delay or skip a
+publish tick and vice versa.
 
 ```python
-PUBLISH_INTERVAL_S = 60.0
+self.declare_parameter("publish_interval_s", DEFAULT_PUBLISH_INTERVAL_S)      # 10.0
+self.declare_parameter("file_append_interval_s", DEFAULT_FILE_APPEND_INTERVAL_S)  # 60.0
 ...
-self.timer = self.create_timer(PUBLISH_INTERVAL_S, self.tick)
+self.publish_timer = self.create_timer(self.publish_interval_s, self.publish_tick)
+self.append_timer = self.create_timer(self.file_append_interval_s, self.append_tick)
 ```
 
-## The Pure Mapping Function
+- `publish_tick()` — unchanged from the original `tick()`: reads the UPS,
+  publishes a stamped `BatteryStats` on `/telemetry/battery`.
+- `append_tick()` — reads the UPS independently, appends one JSON-lines
+  record to today's telemetry file.
 
-`build_battery_stats(ups, clock)` mirrors the design of `dome_control`'s
-`build_message`: it is a pure function taking a `UpsStats` snapshot and a
-clock, returning a stamped `BatteryStats` message. Keeping this outside the
-node class means the field mapping can be unit-tested without constructing a
-real `rclpy.Node` or touching hardware — the test suite verifies the mapping
-and the fail-soft open path, and leaves the 60s timer and real I2C reads to
-manual on-hardware verification (see the feature's How to Demo section).
+This replaces the earlier "one timer, one message" minimalism (F20's
+original design) now that a real need — persistent battery history for
+diagnosis — justified the added surface area.
+
+## The Pure Mapping Functions
+
+`build_battery_stats(ups, clock)` and `build_telemetry_record(ups, clock)`
+are both pure functions taking a `UpsStats` snapshot and a clock. Keeping
+them outside the node class means the field mapping can be unit-tested
+without constructing a real `rclpy.Node` or touching hardware.
 
 ```python
-def build_battery_stats(ups, clock):
-    msg = BatteryStats()
-    msg.header.stamp = clock.now().to_msg()
-    msg.bus_voltage_v = float(ups.bus_voltage_v)
-    msg.current_a = float(ups.current_a)
-    msg.power_w = float(ups.power_w)
-    msg.percent = float(ups.percent)
-    return msg
+def build_telemetry_record(ups, clock) -> str:
+    stamp = clock.now().to_msg()
+    record = {
+        "timestamp": {"sec": stamp.sec, "nanosec": stamp.nanosec},
+        "bus_voltage_v": float(ups.bus_voltage_v),
+        "current_a": float(ups.current_a),
+        "power_w": float(ups.power_w),
+        "percent": float(ups.percent),
+    }
+    return json.dumps(record)
+```
+
+## Telemetry File Path and Rollover
+
+`telemetry_file_path(now_fn=time.localtime)` returns
+`{DOME_HOME}/telemetry/{mm-dd}-telemetry`, creating the `telemetry/`
+directory if missing. `DOME_HOME` defaults to `~/.dome`, matching the
+`dome_home()` convention used elsewhere in the DOME stack (e.g.
+`dome_nav/utils.py`), reimplemented locally here to avoid a cross-package
+dependency for one two-line helper.
+
+The date is deliberately taken from `time.localtime` (wall-clock calendar
+time), not the node's ROS clock — ROS/sim time has no fixed relationship to
+the calendar date a log file should roll over on. `now_fn` is injectable so
+tests can pin the date without mocking global time. Because the path is
+re-derived from the current date on every `append_tick()` call rather than
+cached at startup, the file rolls over to a new day's name automatically at
+midnight with no restart needed.
+
+```python
+def telemetry_file_path(now_fn=time.localtime) -> str:
+    telemetry_dir = os.path.join(dome_home(), "telemetry")
+    os.makedirs(telemetry_dir, exist_ok=True)
+    date_str = time.strftime("%m-%d", now_fn())
+    return os.path.join(telemetry_dir, f"{date_str}-telemetry")
 ```
 
 ## Downstream: dome_control Subscribes
 
-`dome_control`'s `TelemetryNode` no longer owns any hardware. It subscribes
-to `/telemetry/battery` the same way it already subscribed to
-`/telemetry/oak`, caching the latest `BatteryStats` message and mapping it
-onto the combined `Telemetry` message's `ups_*` fields on its own publish
-tick. Because the UPS timer runs at 60s and the combined telemetry tick runs
-faster (default 1 Hz), the `ups_*` fields in `/telemetry` now refresh once a
-minute instead of once a second — an accepted tradeoff given how slowly
-battery voltage actually changes.
+`dome_control`'s `TelemetryNode` still subscribes to `/telemetry/battery`
+rather than owning the INA219, unaffected by this change other than the
+publish cadence now defaulting to 10s instead of 60s.
 
 ## Observations and Possible Improvements
 
-- **Fixed 60s interval**: the interval is a module constant, not a
-  parameter. If a future package needs a different cadence (e.g. faster
-  during active charging), this would need to become configurable — not
-  required by the current spec.
-- **Single INA219 address**: the I2C address (`0x41`) is hardcoded, matching
-  `dome_control`'s prior default. A launch parameter would be needed to
-  support a different address without a code change.
-- **No reconnect retry**: if the INA219 open fails at startup, the node never
-  retries — it stays in the "no hardware" state for its whole lifetime. A
-  robot that boots before the UPS is wired would need a node restart to
-  recover.
+- **Single INA219 address**: the I2C address (`0x41`) is still hardcoded.
+  A launch parameter would be needed to support a different address
+  without a code change.
+- **No reconnect retry**: if the INA219 open fails at startup, the node
+  never retries — it stays in the "no hardware" state for its whole
+  lifetime. A robot that boots before the UPS is wired would need a node
+  restart to recover.
+- **No file rotation/cleanup**: telemetry files accumulate indefinitely
+  under `DOME_HOME/telemetry/`, one per calendar day, with no automatic
+  pruning. Not required by the current spec, but worth watching on
+  long-running deployments.

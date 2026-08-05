@@ -40,3 +40,29 @@ Re-run confirmed on the live robot: `/telemetry/battery` publishes with
 plausible values, and `dome_control`'s combined `/telemetry` still carries
 `ups_*` fields sourced from it. F20 and TF20 (in `dome_control`) moved to
 `done/`.
+
+## 2026-08-05 — F01: configurable publish interval + telemetry file append
+
+`BatteryTelemetryNode` split its single 60s timer into two independent
+timers, each with its own configurable interval:
+
+- **Publish timer** (`publish_interval_s`, default 10s) — unchanged
+  behavior, renamed `tick()` -> `publish_tick()`.
+- **File append timer** (`file_append_interval_s`, default 60s) — new
+  `append_tick()`, reads the UPS independently (no cache shared with the
+  publish timer) and appends one JSON-lines record to
+  `$DOME_HOME/telemetry/mm-dd-telemetry`. `$DOME_HOME` defaults to
+  `~/.dome`. The `telemetry/` directory is auto-created; the filename is
+  re-derived from the current date on every append tick, so the file rolls
+  over automatically at midnight with no restart.
+
+Both timers stay fail-soft (no publish, no append when the INA219 is
+unavailable), matching the existing `self.ina is None` guard.
+
+Spec updated: the old "fixed 60s, no CSV/file logging" constraint and
+"configurable interval only if a real need arises" non-goal were replaced
+— both intervals are now first-class params and file logging is in scope.
+
+Unit tests: 18/18 passing (`test/`), including midnight rollover and
+directory auto-creation. Literate doc `01-literate/02-battery_telemetry_node.md`
+regenerated for the two-timer design. F01 and TF01 moved to `done/`.
