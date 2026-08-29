@@ -82,7 +82,7 @@ def test_node_default_params():
     ):
         node = BatteryTelemetryNode()
 
-    assert node.publish_interval_s == 10.0
+    assert node.publish_interval_s == 0.5
     assert node.file_append_interval_s == 60.0
 
 

@@ -6,7 +6,7 @@
 
 Opens the INA219 once at startup (fail-soft: logs a warning and stays up with
 no publishes if the device is absent, matching dome_control's TelemetryNode
-pattern). Runs two independent timers: a publish timer (default 10s) that
+pattern). Runs two independent timers: a publish timer (default 0.5s) that
 publishes a stamped BatteryStats on /telemetry/battery, and a file-append
 timer (default 60s) that appends one JSON-lines record to a daily telemetry
 file under DOME_HOME. Each timer reads the UPS on its own -- no cached
@@ -23,7 +23,7 @@ from rclpy.node import Node
 
 from dome_telemetry.ups_status import SocEstimator, read_ups_stats
 
-DEFAULT_PUBLISH_INTERVAL_S = 10.0
+DEFAULT_PUBLISH_INTERVAL_S = 0.5
 DEFAULT_FILE_APPEND_INTERVAL_S = 60.0
 
 

@@ -1,5 +1,21 @@
 """Tests for UPS stats collection (feature F17, task TF17-T03)."""
-from dome_telemetry.ups_status import SocEstimator, V_EMPTY_DEFAULT, V_FULL_DEFAULT, read_ups_stats
+from dome_telemetry.ups_status import (
+    INA219, SocEstimator, V_EMPTY_DEFAULT, V_FULL_DEFAULT, read_ups_stats,
+)
+
+
+class FakeSMBus:
+    """Mock I2C bus for INA219 driver-level tests. Ignores writes; returns a
+    fixed two-byte reading for every read, regardless of register."""
+
+    def __init__(self, raw_bytes):
+        self.raw_bytes = raw_bytes
+
+    def write_i2c_block_data(self, addr, register, data):
+        pass
+
+    def read_i2c_block_data(self, addr, register, length):
+        return self.raw_bytes
 
 
 class FakeINA219:
@@ -57,10 +73,10 @@ def test_soc_session_peak_updates_v_full():
 
 
 def test_r_int_correction():
-    # With R_INT set, discharging current (positive) reduces apparent voltage
+    # With R_INT set, discharging current (negative) reduces apparent voltage
     est = SocEstimator(r_int=0.5)
     soc_no_load = est.estimate(11.0, current=0.0)
-    soc_under_load = SocEstimator(r_int=0.5).estimate(11.0, current=0.5)
+    soc_under_load = SocEstimator(r_int=0.5).estimate(11.0, current=-0.5)
     assert soc_under_load > soc_no_load   # corrected voltage is higher
 
 
@@ -71,7 +87,27 @@ def test_percent_in_stats():
     assert abs(stats.percent - 50.0) < 0.2
 
 
-def test_negative_current_is_charging():
+def test_negative_current_is_discharging():
     est = SocEstimator()
     stats = read_ups_stats(FakeINA219(bus_v=12.6, current_ma=-300.0, power_w=4.0), est)
     assert stats.current_a == -0.3
+
+
+def test_ina219_getCurrent_mA_negative_on_discharge(monkeypatch):
+    """Raw INA219 current register reads negative during real discharge on
+    this board (confirmed on hardware: a battery-only power stress test, with
+    the charger physically unplugged, showed voltage falling steadily over
+    the session — unambiguous real discharge — while raw current_a stayed
+    negative throughout, in every stage). getCurrent_mA passes that sign
+    through unchanged: negative=discharging, positive=charging, matching
+    BatteryStats.msg's documented sign convention.
+    """
+    # raw register 65035 decodes (via the existing >32767 unsigned-to-signed
+    # branch) to -500, i.e. what the chip reports mid-discharge. Scaled by the
+    # 16V/5A current LSB (0.1524 mA/bit) that __init__ now calibrates for.
+    monkeypatch.setattr(
+        "dome_telemetry.ups_status.smbus.SMBus",
+        lambda i2c_bus: FakeSMBus(raw_bytes=[254, 11]),
+    )
+    ina = INA219(addr=0x41)
+    assert ina.getCurrent_mA() == -76.2

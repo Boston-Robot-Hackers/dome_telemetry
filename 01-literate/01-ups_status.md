@@ -1,6 +1,6 @@
 ---
-version: "1.0"
-generated: "2026-08-04"
+version: "1.1"
+generated: "2026-08-29"
 ---
 
 # ups_status: INA219 UPS Driver and Battery SoC Estimator
@@ -18,19 +18,43 @@ reading the UPS has near-zero impact on the rest of the robot.
 
 ## The INA219 Driver
 
-The `INA219` class is a thin register-level driver. It assumes a **0.1 Ω
-shunt** resistor and is calibrated for the 32V / 2A range
-(`set_calibration_32V_2A`), giving a current LSB of 100 µA and power LSB of
-2 mW. The chip exposes exactly six registers (config, shunt voltage, bus
-voltage, power, current, calibration); the driver maps each. Reads
-recalibrate first because the chip can reset its calibration on certain bus
-events.
+The `INA219` class is a thin register-level driver. The chip exposes exactly
+six registers (config, shunt voltage, bus voltage, power, current,
+calibration); the driver maps each. Most reads rewrite the calibration
+register first, because the chip can lose it on certain bus events.
+
+### Calibration is a hardware fact, not a preference
+
+Two calibration methods ship, and **the shunt resistor on the board decides
+which one is correct** — this is not a tuning knob:
+
+| | `set_calibration_32V_2A` | `set_calibration_16V_5A` |
+|---|---|---|
+| assumed shunt | 0.1 Ω | **0.01 Ω** ← this board |
+| `_cal_value` | 4096 | 26868 |
+| current LSB | 100 µA/bit | 152.4 µA/bit |
+| power LSB | 2 mW/bit | 3.048 mW/bit |
+| gain / bus range | ÷8 320 mV, 32 V | ÷2 80 mV, 16 V |
+
+`__init__` selects **16V/5A**, matching this board's 0.01 Ω shunt.
+
+Why it matters: the chip computes `Current_reg = Vshunt_reg × cal / 4096`,
+and the shunt register's LSB is 10 µV. Working that through, the 32V/2A
+settings report `Vshunt × 1e4` mA and the 16V/5A settings report
+`Vshunt × 1e5` mA. On a 0.01 Ω board the former under-reports **current and
+power by a factor of ten**, silently — bus voltage is unaffected, since its
+4 mV LSB is the same either way and the 16V vs 32V range only moves the
+overflow flag. A plausible-looking voltage next to a 10×-wrong current is
+exactly the kind of failure that survives a casual glance.
+
+The previous driver, calibrated for 32V/2A, is kept verbatim as
+`ups_old_status.py` for reference. Nothing imports it.
 
 | Reader | Returns | Notes |
 |--------|---------|-------|
 | `getBusVoltage_V` | load-side voltage (V) | first read discarded, then `>>3 * 0.004` |
 | `getShuntVoltage_mV` | shunt drop (mV) | signed |
-| `getCurrent_mA` | current (mA) | **negative = charging, positive = discharging** |
+| `getCurrent_mA` | current (mA) | **negative = discharging, positive = charging** |
 | `getPower_W` | power (W) | |
 
 ## Design Decision: Return Data, Never Print
@@ -59,7 +83,7 @@ running proxy for full charge:
 class SocEstimator:
     def estimate(self, voltage: float, current: float = 0.0) -> float:
         self.v_full = max(self.v_full, voltage)
-        v_corrected = voltage + current * self.r_int
+        v_corrected = voltage - current * self.r_int
         soc = (v_corrected - self.v_empty) / (self.v_full - self.v_empty) * 100
         return max(0.0, min(100.0, round(soc, 1)))
 ```
@@ -74,18 +98,19 @@ Key parameters and their defaults:
 
 ### Sign Convention for R_INT
 
-The INA219 in this codebase returns **positive current when discharging**.
-Under discharge, the measured bus voltage sags below the true open-circuit
-voltage by `I × R_int`. To recover the open-circuit voltage estimate we *add*
-the drop back:
+The INA219 on this board returns **negative current when discharging**,
+confirmed against a real unplugged-battery session: bus voltage fell
+steadily over the run (unambiguous discharge) while `current_a` stayed
+negative throughout. Under discharge, the measured bus voltage sags below
+the true open-circuit voltage by `I × R_int`. Since `current` is negative
+during discharge, *subtracting* it recovers the open-circuit voltage:
 
 ```
-v_corrected = voltage + current * r_int
+v_corrected = voltage - current * r_int
 ```
 
-This is the opposite sign from algorithms written assuming "negative =
-discharging". The `r_int=0.0` default makes the distinction moot until
-hardware measurements justify tuning it.
+The `r_int=0.0` default makes the distinction moot until hardware
+measurements justify tuning it.
 
 ### Ownership and Lifecycle
 
