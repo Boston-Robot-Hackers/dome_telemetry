@@ -39,10 +39,35 @@ Then run the full `test/` suite.
 **Test**: this step is the test task.
 
 ## TF02.3 — on-robot verification
-**Status**: not done
+**Status**: done
 **Description**: Run the F02 demo on the Pi 5 under OAK-D load.
 
 **Test**: manual (hardware-only), so it is not in the plain test run.
+
+**Manual test record (2026-10-22, dome-R1):**
+
+- **Command**: `colcon build --packages-select dome_telemetry`, then
+  `ros2 launch dome_telemetry robot.launch.py`. After that, `tail -1` of
+  the day's telemetry file each minute, and
+  `journalctl -k --since 17:13 | grep -i undervoltage`.
+- **Setup**: the node was relaunched at 17:13:55, idle at first, then the
+  robot was brought back to the pre-crash load (~12 W).
+- **Expected**: the F02 fields appear in every record, and an
+  undervoltage in the journal lines up with
+  `has_undervoltage_since_boot: true` and a low `ext5v_min_v`.
+- **Actual**: all five fields were present from the first append, and
+  both sources probed fine.
+  - Idle (~7 W): `throttled_raw` was 0. `ext5v_min_v` ranged from 4.87 to
+    5.00 V.
+  - Under load (11.8 W), the 17:18:55 record had `throttled_raw` 327680
+    (`0x50000`: bits 16 and 18, undervoltage and throttling since boot),
+    `has_undervoltage_since_boot: true`, and `ext5v_min_v` 4.756 V.
+  - The kernel logged 9 `Undervoltage detected!` events, 17:18:11–17:19:29,
+    the first 16 s after the last clean record. **Pass.**
+- **Observation**: the lowest sampled voltage (4.756 V) stayed above the
+  ~4.63 V undervoltage threshold. The dips are shorter than the 0.5 s
+  sampling interval, so `ext5v_min_v` shows the trend and the sticky
+  flag catches the event itself.
 
 ## TF02.4 — project docs
 **Status**: done

@@ -66,3 +66,33 @@ Spec updated: the old "fixed 60s, no CSV/file logging" constraint and
 Unit tests: 18/18 passing (`test/`), including midnight rollover and
 directory auto-creation. Literate doc `01-literate/02-battery_telemetry_node.md`
 regenerated for the two-timer design. F01 and TF01 moved to `done/`.
+
+## 2026-10-22 — F02: Pi 5V power health in the telemetry file
+
+The 16:37 hard reset came after 7 kernel `Undervoltage detected!` events,
+but the battery-only telemetry looked healthy (10.74 V, 54.6%). The battery
+pack and the Pi's 5V input are different points in the power path.
+
+New `pi_power.py` reads two sources:
+
+- the firmware `get_throttled` bitmask, from sysfs
+- the Pi 5 PMIC `EXT5V_V` reading, via `vcgencmd`
+
+`BatteryTelemetryNode` adds five fields to each record: `throttled_raw`,
+`is_undervoltage_now`, `has_undervoltage_since_boot`, `ext5v_v`, and
+`ext5v_min_v`. The minimum is sampled on the 0.5 s publish tick. The
+format change is additive, so old files stay valid. 35/35 unit tests pass.
+
+**On-robot verification passed**, also on 2026-10-22:
+
+- **Idle (~7 W):** no throttle flags; `ext5v_min_v` between 4.87 and
+  5.00 V.
+- **Pre-crash load (~12 W):** `throttled_raw` `0x50000` (undervoltage and
+  throttling since boot) and `ext5v_min_v` 4.756 V. These line up with 9
+  kernel undervoltage events from 17:18:11 to 17:19:29.
+
+**Finding:** the 5V supply can't hold up at about 12 W. The brownouts are
+shorter than the 0.5 s sampling interval, so the sticky flag is the
+reliable signal and `ext5v_min_v` shows the trend.
+
+F02 and TF02 moved to `done/`.

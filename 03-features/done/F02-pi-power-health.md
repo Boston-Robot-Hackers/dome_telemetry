@@ -3,7 +3,7 @@
 ## F02 — Pi 5V power health in the telemetry file
 **Priority**: High
 **Date Created:** 2026-10-22
-**Done:** no
+**Done:** yes
 **Tasks File Created:** yes
 **Tests Written:** yes
 **Test Passing:** yes
