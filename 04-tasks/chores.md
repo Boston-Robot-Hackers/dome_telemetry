@@ -67,3 +67,5 @@ line: `- [ ] <what and why>`, flipped to `- [x]` when applied.
       than -50.0. Calibration confirmed correct against hardware.
       `01-literate/01-ups_status.md` regenerated at v1.1. 19/19 pass.
 
+- [x] Ruff cleanup (2026-10-22 checkpoint): chmod +x on shebang'd modules (EXE001), auto-fixed import sort / f-strings, merged nested `with` in `test_pi_power.py`, `ruff format` across the package — no behavior change.
+- [x] Renamed literate `02-battery_telemetry_node.md` → `03-` so the new `02-pi_power.md` reads before the node that uses it; gitignored `.claude/settings.local.json` (machine-local).

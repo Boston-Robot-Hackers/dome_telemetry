@@ -2,6 +2,7 @@
 
 ## F01 — Configurable publish interval + telemetry file append
 **Priority**: Medium
+**Date Created:** 2026-08-05
 **Done:** yes
 **Tasks File Created:** yes
 **Tests Written:** yes

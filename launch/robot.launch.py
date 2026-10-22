@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# robot.launch.py — battery telemetry node, launched with hardware driver bringup
+# robot.launch.py — battery telemetry node, launched via the "battery" subsystem of dome2 robot.launch.py
 # Author: Pito Salas and Claude Code
 # Open Source Under MIT license
 from better_launch import BetterLaunch, launch_this

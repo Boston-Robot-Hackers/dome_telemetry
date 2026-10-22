@@ -1,6 +1,7 @@
 # TF01 Description for Feature F01
+**Date Created:** 2026-08-05
 
-## T01 — Add `dome_home()` path helper and JSON-line record builder
+## TF01.0 — Add `dome_home()` path helper and JSON-line record builder
 **Status**: done
 **Description**: In `battery_telemetry_node.py` (or a small new
 `telemetry_file.py` module), add:
@@ -19,7 +20,7 @@ Test: given a fixed fake date/clock, `telemetry_file_path` returns the
 expected path and creates the directory; `build_telemetry_record` returns
 valid single-line JSON with the expected fields.
 
-## T02 — Add `publish_interval_s` and `file_append_interval_s` params
+## TF01.1 — Add `publish_interval_s` and `file_append_interval_s` params
 **Status**: done
 **Description**: Replace the single `PUBLISH_INTERVAL_S = 60.0` constant
 with two ROS2 node parameters, declared in `__init__`:
@@ -31,7 +32,7 @@ Test: node constructed with parameter overrides exposes the configured
 values (e.g. via the timer's period, or by storing the read values on
 `self` and asserting them directly).
 
-## T03 — Split `tick()` into `publish_tick()` and `append_tick()`
+## TF01.2 — Split `tick()` into `publish_tick()` and `append_tick()`
 **Status**: done
 **Description**: Rename the existing `tick()` (publish-only) to
 `publish_tick()`, unchanged in behavior. Add `append_tick()`: guarded by
@@ -49,17 +50,17 @@ twice appends two lines; `append_tick()` is a no-op (no file write) when
 `self.ina is None`, matching the existing fail-soft test pattern for
 `tick()`/`publish_tick()`.
 
-## T04 — Update literate docs and existing tests
+## TF01.3 — Update literate docs and existing tests
 **Status**: done
 **Description**: Update `test_battery_telemetry_node.py` for the renamed
 `tick()` -> `publish_tick()` (if any test references the old name).
-Regenerate `01-literate/02-battery_telemetry_node.md` per
+Regenerate `01-literate/03-battery_telemetry_node.md` per
 `.claude/literate.md`'s prompt to reflect the two-timer design.
 Test: full `test/` suite passes.
 
-## T05 — Write remaining tests and confirm full suite passes
+## TF01.4 — Write remaining tests and confirm full suite passes
 **Status**: done
-**Description**: Fill any test gaps left by T01-T04 so the feature's test
+**Description**: Fill any test gaps left by TF01.0-TF01.3 so the feature's test
 suite is complete: midnight rollover (fake clock crossing a day boundary
 produces a new file path), directory auto-creation when `telemetry/`
 doesn't yet exist, and default parameter values when no override is given.
