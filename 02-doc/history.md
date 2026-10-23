@@ -96,3 +96,25 @@ shorter than the 0.5 s sampling interval, so the sticky flag is the
 reliable signal and `ext5v_min_v` shows the trend.
 
 F02 and TF02 moved to `done/`.
+
+## 2026-10-22 — F03 crash-durable power telemetry
+
+**Why:** the 19:57 brownout left no record. The node had started under a
+minute earlier, and appends were once a minute.
+
+**What changed:**
+
+- Appends every 10 s (was 60 s), each flushed and `fsync`ed.
+- Power fields are written even when the UPS is absent or a read fails;
+  `ext5v_min_v` resets on every append. This fixes both `append_tick`
+  review bugs.
+- New `bus_min_v`/`peak_discharge_a` window fields in each record.
+- `ext5v_v`/`is_undervoltage_now` added to `BatteryStats` (in
+  `dome_telemetry_msgs`) and published on `/telemetry/battery`.
+- 43/43 unit tests pass; `dome_control`'s telemetry tests pass.
+
+**On-robot verification passed** on a full pack (11.97 V). The OAK-D start
+showed as a current peak of 0.6 → ~1.1 A and a 5 V dip to 4.875 V, with no
+undervoltage. A record surviving a real brownout hasn't been observed yet.
+
+F03 and TF03 moved to `done/`.

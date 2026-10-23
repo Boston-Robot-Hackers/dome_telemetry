@@ -65,6 +65,8 @@ def _inject_fake_battery_stats_msg():
             self.current_a = 0.0
             self.power_w = 0.0
             self.percent = 0.0
+            self.ext5v_v = 0.0
+            self.is_undervoltage_now = False
 
     fake_pkg = ModuleType("dome_telemetry_msgs")
     fake_msg_mod = ModuleType("dome_telemetry_msgs.msg")
