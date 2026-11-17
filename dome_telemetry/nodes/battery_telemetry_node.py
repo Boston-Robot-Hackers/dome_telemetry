@@ -32,6 +32,7 @@ import time
 
 import rclpy
 from dome_telemetry_msgs.msg import BatteryStats
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 
 from dome_telemetry import pi_power
@@ -221,10 +222,13 @@ class BatteryTelemetryNode(Node):
 def main(args=None):
     rclpy.init(args=args)
     node = BatteryTelemetryNode()
-    rclpy.spin(node)
-    node.destroy_node()
-    if rclpy.ok():
-        rclpy.shutdown()
+    try:
+        rclpy.spin(node)
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass  # Ctrl-C or the launcher's SIGTERM: a normal stop
+    finally:
+        node.destroy_node()
+        rclpy.try_shutdown()
 
 
 if __name__ == "__main__":

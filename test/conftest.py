@@ -43,11 +43,17 @@ def _inject_fake_ros2():
     fake_rclpy.shutdown = Mock()
     fake_rclpy.ok = Mock(return_value=True)
 
+    fake_executors_mod = ModuleType("rclpy.executors")
+    fake_executors_mod.ExternalShutdownException = type(
+        "ExternalShutdownException", (Exception,), {}
+    )
+
     fake_node_mod = ModuleType("rclpy.node")
     fake_node_mod.Node = fake_node_class
 
     sys.modules.setdefault("rclpy", fake_rclpy)
     sys.modules.setdefault("rclpy.node", fake_node_mod)
+    sys.modules.setdefault("rclpy.executors", fake_executors_mod)
 
 
 def _inject_fake_battery_stats_msg():
