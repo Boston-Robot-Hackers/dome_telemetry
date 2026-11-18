@@ -65,8 +65,9 @@ on, and no dependency on, the rest of the robot's software stack.
 
 ## Launch
 
-Launched via `dome2/launch/gendrv.launch.py` (hardware driver bringup), not
-tied to `dome_control`/`dome_vision`/`dome_voice` launch files. Can also be
+Launched as dome2's `battery` subsystem
+(`bl dome2 robot.launch.py --options "d b"`), not tied to
+`dome_control`/`dome_vision`/`dome_voice` launch files. Can also be
 launched standalone via `dome_telemetry/launch/robot.launch.py`.
 
 ## Dependencies

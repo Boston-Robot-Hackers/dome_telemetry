@@ -64,7 +64,7 @@ Spec updated: the old "fixed 60s, no CSV/file logging" constraint and
 — both intervals are now first-class params and file logging is in scope.
 
 Unit tests: 18/18 passing (`test/`), including midnight rollover and
-directory auto-creation. Literate doc `01-literate/02-battery_telemetry_node.md`
+directory auto-creation. Literate doc `process/01-literate/02-battery_telemetry_node.md`
 regenerated for the two-timer design. F01 and TF01 moved to `done/`.
 
 ## 2026-10-22 — F02: Pi 5V power health in the telemetry file

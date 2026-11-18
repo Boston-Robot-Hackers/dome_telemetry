@@ -41,7 +41,7 @@ line: `- [ ] <what and why>`, flipped to `- [x]` when applied.
       `test_negative_current_is_discharging`, fixed `test_r_int_correction`'s
       polarity, and renamed/fixed the driver-level regression test to
       `test_ina219_getCurrent_mA_negative_on_discharge`
-      (asserts `-50.0`, not `50.0`). Updated `01-literate/01-ups_status.md`
+      (asserts `-50.0`, not `50.0`). Updated `process/01-literate/01-ups_status.md`
       to match (it had independently documented the wrong convention before
       this session too, dated 2026-08-04 — this bug predates any change made
       here). Full suite (19/19) passes.
@@ -65,7 +65,7 @@ line: `- [ ] <what and why>`, flipped to `- [x]` when applied.
       direction. `test_ina219_getCurrent_mA_negative_on_discharge` updated:
       the same raw register now decodes to -76.2 mA under the new LSB rather
       than -50.0. Calibration confirmed correct against hardware.
-      `01-literate/01-ups_status.md` regenerated at v1.1. 19/19 pass.
+      `process/01-literate/01-ups_status.md` regenerated at v1.1. 19/19 pass.
 
 - [x] Ruff cleanup (2026-10-22 checkpoint): chmod +x on shebang'd modules (EXE001), auto-fixed import sort / f-strings, merged nested `with` in `test_pi_power.py`, `ruff format` across the package — no behavior change.
 - [x] Renamed literate `02-battery_telemetry_node.md` → `03-` so the new `02-pi_power.md` reads before the node that uses it; gitignored `.claude/settings.local.json` (machine-local).

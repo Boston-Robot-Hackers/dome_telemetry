@@ -54,7 +54,7 @@ twice appends two lines; `append_tick()` is a no-op (no file write) when
 **Status**: done
 **Description**: Update `test_battery_telemetry_node.py` for the renamed
 `tick()` -> `publish_tick()` (if any test references the old name).
-Regenerate `01-literate/03-battery_telemetry_node.md` per
+Regenerate `process/01-literate/03-battery_telemetry_node.md` per
 `.claude/literate.md`'s prompt to reflect the two-timer design.
 Test: full `test/` suite passes.
 

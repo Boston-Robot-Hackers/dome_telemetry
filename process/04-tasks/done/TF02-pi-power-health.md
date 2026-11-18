@@ -71,7 +71,7 @@ Then run the full `test/` suite.
 
 ## TF02.4 — project docs
 **Status**: done
-**Description**: Record the new record fields in `02-doc/spec.md` and
-update `02-doc/current.md`.
+**Description**: Record the new record fields in `process/02-doc/spec.md` and
+update `process/02-doc/current.md`.
 
 **Test**: n/a (docs).

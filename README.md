@@ -1,12 +1,17 @@
 # dome_telemetry
 
 Standalone battery telemetry for the DOME robot (F20). Reads the INA219 UPS
-and publishes `dome_telemetry_msgs/BatteryStats` on `/telemetry/battery` once
-every 60 seconds. Launched with hardware driver bringup
-(`dome2/launch/gendrv.launch.py`) rather than the control/vision/voice stack,
-so it has near-zero impact and runs independently of whether the rest of the
-robot's stack is up: one node, one 60s timer, no CSV logging, no other
-sensor sources.
+and the Pi's own power state.
+
+- **Publishes** `dome_telemetry_msgs/BatteryStats` on `/telemetry/battery`
+  every 0.5 s (`publish_interval_s`).
+- **Appends** a JSON-lines record to a daily file under `$DOME_HOME` (default
+  `~/.dome`) every 10 s (`file_append_interval_s`).
+- **With no UPS** the node stays up and publishes nothing.
+
+dome2 starts it as its own `battery` subsystem, apart from the
+control/vision/voice stack, so it runs whether or not the rest of the
+robot's stack is up.
 
 `dome_control`'s combined `/telemetry` topic subscribes to
 `/telemetry/battery` for its `ups_*` fields, the same pattern already used
@@ -24,8 +29,8 @@ colcon build --packages-select dome_telemetry
 ## Usage
 
 ```bash
-# Launched automatically with hardware driver bringup:
-bl dome2 gendrv.launch.py
+# Via dome2's "battery" subsystem:
+bl dome2 robot.launch.py --options "d b"
 
 # Or standalone:
 bl dome_telemetry robot.launch.py

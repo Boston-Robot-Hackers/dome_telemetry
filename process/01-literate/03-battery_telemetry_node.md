@@ -17,9 +17,9 @@ Before F20, `dome_control`'s `TelemetryNode` opened the INA219 directly and
 read it on every publish tick. That coupled UPS availability to the control
 stack's uptime.
 
-`dome_telemetry` is launched with `gendrv.launch.py` (hardware driver
-bringup), so it starts whenever the robot's drivers start, regardless of
-whether `dome_control`, `dome_vision`, or `dome_voice` are up.
+dome2 starts `dome_telemetry` as its own `battery` subsystem (`d b`), so
+it runs regardless of whether `dome_control`, `dome_vision`, or `dome_voice`
+are up.
 
 ```mermaid
 graph LR

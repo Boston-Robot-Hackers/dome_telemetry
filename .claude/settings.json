@@ -45,12 +45,12 @@
   },
   "autoMode": {
     "environment": [
-      "### Project: <APP NAME>",
-      "**Purpose**: <one-line description of what this project does>",
-      "**Package manager**: <e.g. uv, npm, pip>",
-      "**Run**: <command to run the app>",
-      "**Test**: <command to run tests>",
-      "**Source control**: <repo URL, public/private>",
+      "### Project: dome_telemetry",
+      "**Purpose**: Standalone battery telemetry for the DOME robot (INA219 UPS → /telemetry/battery)",
+      "**Package manager**: ROS 2 colcon (ament_python)",
+      "**Run**: bl dome_telemetry robot.launch.py, or dome2's battery subsystem (d b)",
+      "**Test**: /usr/bin/python3 -m pytest test/",
+      "**Source control**: https://github.com/Boston-Robot-Hackers/dome_telemetry",
       "**Protected branches**: main"
     ],
     "allow": [

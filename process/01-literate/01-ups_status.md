@@ -12,8 +12,8 @@ The battery State of Charge (SoC) is estimated via a session-peak voltage
 model rather than a fixed linear mapping.
 
 This module moved here from `dome_control` as part of F20: battery telemetry
-is now a standalone package, launched with hardware driver bringup
-(`gendrv.launch.py`) instead of the control/vision/voice stack, so that
+is now a standalone package, started by dome2 as its own `battery`
+subsystem instead of with the control/vision/voice stack, so that
 reading the UPS has near-zero impact on the rest of the robot.
 
 ## The INA219 Driver

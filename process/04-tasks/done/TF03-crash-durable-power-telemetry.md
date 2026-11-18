@@ -85,9 +85,9 @@ Then run the full `test/` suite.
 
 ## TF03.6 — project docs
 **Status**: done
-**Description**: Update `02-doc/spec.md` (10 s default, fsync, power-only
-records, new fields, topic fields), `02-doc/notes.md` (interval default)
-and `02-doc/current.md`. Remove the two `append_tick` review notes that
+**Description**: Update `process/02-doc/spec.md` (10 s default, fsync, power-only
+records, new fields, topic fields), `process/02-doc/notes.md` (interval default)
+and `process/02-doc/current.md`. Remove the two `append_tick` review notes that
 TF03.1 resolves.
 
 **Test**: n/a (docs).
