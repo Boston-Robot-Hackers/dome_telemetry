@@ -69,3 +69,4 @@ line: `- [ ] <what and why>`, flipped to `- [x]` when applied.
 
 - [x] Ruff cleanup (2026-10-22 checkpoint): chmod +x on shebang'd modules (EXE001), auto-fixed import sort / f-strings, merged nested `with` in `test_pi_power.py`, `ruff format` across the package — no behavior change.
 - [x] Renamed literate `02-battery_telemetry_node.md` → `03-` so the new `02-pi_power.md` reads before the node that uses it; gitignored `.claude/settings.local.json` (machine-local).
+- [ ] Migrate the battery telemetry writer (`MM-DD-telemetry`) to the DOME telemetry convention: `~/.dome/telemetry/battery-<YYYY-MM-DD>[-N].jsonl`, each line with `source`, `event`, `stamp`, `ts` (see dome_nav `process/02-doc/notes.md`, *Telemetry convention*, F38).
