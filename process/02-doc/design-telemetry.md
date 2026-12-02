@@ -160,9 +160,9 @@ The output prototypes are in F04's task file (TF04.0).
 | Stage | What | Packages | Filed |
 |---|---|---|---|
 | 1 | Analyzer on today's files; no writer changes | `dome_telemetry`, `dome_nav` | F04, `dome_nav` F43 |
-| 2 | Two explorer fixes, with tests | `dome_nav` | no |
+| 2 | Two explorer fixes, with tests | `dome_nav` | `dome_nav` F45 (built 2026-12-02) |
 | 3 | Library, YAML, pruning; `dome_nav` moved onto it; run identifier; offset stamps | `dome_telemetry`, `dome2`, `dome_nav` | no |
-| 4 | Rejected candidates and configurable costmap snapshots | `dome_nav` | no |
+| 4 | Rejected candidates and configurable costmap snapshots | `dome_nav` | `dome_nav` F45 (built 2026-12-02), ahead of stage 3 with a ROS parameter |
 | 5 | Sampler node: battery to the convention, host figures, topic sampling | `dome_telemetry`, `dome_viz` (one path) | no |
 | 6 | Retire the CSV logger | `dome_control` | no |
 
