@@ -1,5 +1,23 @@
 # History
 
+## 2026-12-02 — scope widened; telemetry design; F04 filed
+
+- **Scope** widened from battery telemetry to the stack's telemetry
+  (`spec.md`, `CLAUDE.md`, `package.xml`, `setup.py`, `README.md`).
+- **Design note** `design-telemetry.md` written from an architect analysis
+  and the owner's decisions.
+- **F04 / TF04** (`domelog` analyzer, stage 1) filed, not approved.
+
+## 2026-11-18 — launch conventions, j3 layout, `d b` re-test
+
+- **F05 (in dome2):** `launch/robot.launch.py` follows dome2's launch
+  conventions; its docstring and the README give the real intervals (0.5 s
+  publish, 10 s append).
+- **Moved to the j3 layout:** docs under `process/`, `.claude` synced,
+  `.githooks/pre-commit` active.
+- **`d b` re-test:** the node starts and stops cleanly; the UPS I2C was not
+  yet connected.
+
 ## 2026-08-04 — F20: package created
 
 Package scaffolded and implemented as part of `dome_control`'s F20 (move

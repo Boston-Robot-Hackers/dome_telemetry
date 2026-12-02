@@ -2,18 +2,21 @@
 
 ## Open
 
-### Pick up here (2026-11-18)
+### Pick up here (2026-12-02) — scope widened to stack telemetry; F04 filed
 
-- **F05 (in dome2):** `launch/robot.launch.py` follows dome2's launch
-  conventions.
-  - It now has the standard header, usage lines and docstrings.
-  - Its docstring and the README now give the real intervals: publish every
-    0.5 s, file append every 10 s. They had said 60 s.
-- **Moved to the j3 layout:** the docs are now under `process/`, `.claude` is
-  synced from `~/j3`, and `.githooks/pre-commit` is installed and active.
-- **`d b` re-test (2026-11-18):** the node starts and stops cleanly. The UPS
-  I2C isn't connected yet, so it publishes nothing, as designed. Re-check
-  `/telemetry/battery` once the UPS is connected.
+- **Scope widened** (`spec.md`, `CLAUDE.md`): this is now the DOME stack's
+  telemetry package. Built: the battery node. Planned: a telemetry library
+  every package writes through, `config/telemetry.yaml`, a sampler node, and
+  the offline analyzer `domelog`.
+- **Design:** `process/02-doc/design-telemetry.md`, settled with the owner
+  on 2026-12-02. Six stages; only stage 1 is filed.
+- **F04 (`domelog`, stage 1) is filed and not approved.** It reads today's
+  files as they are; no writer changes. Companion: `dome_nav` F43, the
+  `report`, `filters` and `replay` plug-in.
+- **Rule from the design:** this package imports no other DOME package.
+
+**Next:** on "go", TF04.0: agree the output prototypes (`timeline` and the
+battery summary are in the task file; `runs` and `check` still to mock up).
 
 ### Open
 
@@ -21,6 +24,12 @@
   supply is a hardware question: the buck converter rating, the cable, or a
   separate rail for the OAK-D. It isn't a software task yet.
 - **Not yet seen:** a record surviving a real brownout (F03).
+
+- **`d b` re-check:** confirm `/telemetry/battery` publishes now the UPS is
+  connected. Today's `12-02-telemetry` file has battery readings, so the
+  file side works.
+- **Stages 2–6 of the telemetry design** are not filed.
+- **`setup.py` has no `Author:` line,** so the pre-commit hook skips it.
 
 ### Review notes (not blocking)
 
