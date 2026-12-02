@@ -1,7 +1,9 @@
 # dome_telemetry
 
-Standalone battery telemetry for the DOME robot (F20). Reads the INA219 UPS
-and the Pi's own power state.
+Telemetry for the DOME stack. Built today: standalone battery telemetry
+(F20), which reads the INA219 UPS and the Pi's own power state. Planned: the
+shared telemetry library, a sampler node and the offline analyzer `domelog`
+(`process/02-doc/design-telemetry.md`).
 
 - **Publishes** `dome_telemetry_msgs/BatteryStats` on `/telemetry/battery`
   every 0.5 s (`publish_interval_s`).

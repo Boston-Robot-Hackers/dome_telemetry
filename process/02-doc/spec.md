@@ -1,10 +1,39 @@
 # dome_telemetry — Spec
 
-Standalone ROS2 package for battery telemetry on the DOME robot. Split out
-of `dome_control` (feature F20) so that reading the UPS has near-zero impact
-on, and no dependency on, the rest of the robot's software stack.
+The DOME stack's telemetry package. It has two parts:
 
-## Scope
+- **Battery telemetry** (built): a standalone node that reads the UPS. Split
+  out of `dome_control` (feature F20) so that reading the UPS has near-zero
+  impact on, and no dependency on, the rest of the robot's software stack.
+- **Stack telemetry** (scope widened 2026-12-02; stage 1 filed as F04, the
+  rest not filed): what every DOME package uses to write telemetry, and the
+  tool that reads it. Design: `process/02-doc/design-telemetry.md`.
+
+**This package depends on no other DOME package** except
+`dome_telemetry_msgs`. Other packages depend on it, never the reverse.
+
+## Scope: stack telemetry
+
+Planned, in the stages of the design note. Nothing here is built yet.
+
+- **Analyzer `domelog`** (`tools/domelog.py`, F04): an offline command-line
+  tool that reads telemetry, ROS log and `sar` files and joins them on time.
+  Files only: no ROS imports, so it runs on any machine with a checkout.
+  Other packages add their own commands as plug-ins; `domelog` imports the
+  plug-in, the plug-in never imports this package's analyzer.
+- **Telemetry library:** one pure-Python module every node writes rows
+  through. It owns file naming, the row schema (`source`, `event`, `stamp`,
+  and `run` on run streams), the run identifier, sidecar files for large
+  payloads, and automatic pruning of old files.
+- **Configuration:** `config/telemetry.yaml` holds the defaults for what is
+  collected; an optional `$DOME_HOME/config/telemetry.yaml` overrides them
+  per machine.
+- **Sampler node:** battery, host figures (load, CPU temperature, packet
+  rates) and topics listed in the YAML, written as daily files.
+- **General by design:** a new kind of telemetry is one library call in a
+  node or one YAML entry, with no schema change.
+
+## Scope: battery telemetry
 
 - Read the INA219 UPS (current/power monitor) over I2C.
 - Publish `dome_telemetry_msgs/BatteryStats` (header + `bus_voltage_v`,
@@ -43,8 +72,8 @@ on, and no dependency on, the rest of the robot's software stack.
     append, positive amps; 0 when the window was only charging.
 
   Both are omitted when no UPS reading succeeded in the window.
-- No other sensor sources, no dependency on the control/vision/voice stack
-  being up.
+- The battery node reads no other sensor source and does not depend on the
+  control/vision/voice stack being up.
 - Fail-soft: if the INA219 cannot be opened (device absent, I2C not wired)
   or a read fails, the node logs a warning and stays alive with no
   publishes. File appends continue as **power-only records** (no battery
@@ -53,13 +82,18 @@ on, and no dependency on, the rest of the robot's software stack.
 
 ## Non-Goals
 
-- Any telemetry source other than the UPS battery and the Pi's own 5V
-  rail health (F02).
+- A recorder node that subscribes to other packages' event topics and
+  writes their rows for them. Each node writes its own rows through the
+  library (design note, *Decisions*).
+- Importing any other DOME package, `dome_nav` included. Package-specific
+  analysis lives in that package as a `domelog` plug-in.
+- In the battery node: any source other than the UPS battery and the Pi's
+  own 5V rail health (F02). Other sources belong to the sampler node.
 - 5V sampling faster than the publish tick — the sticky undervoltage bit
   already catches sub-sample dips (F03).
-- Combining with other robot telemetry — that's `dome_control`'s
-  `TelemetryNode`, which subscribes to `/telemetry/battery` for its
-  combined `/telemetry` topic.
+- A combined live `/telemetry` topic — that's `dome_control`'s
+  `TelemetryNode`, which subscribes to `/telemetry/battery`. Its CSV file
+  logger is to be retired (design note, stage 6).
 - Configurable I2C address — still a fixed constant; add only if a real
   need arises.
 

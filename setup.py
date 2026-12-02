@@ -21,7 +21,7 @@ setup(
     zip_safe=True,
     maintainer="pitosalas",
     maintainer_email="pitosalas@gmail.com",
-    description="Standalone battery telemetry for the DOME robot.",
+    description="Telemetry for the DOME stack: battery node, shared library, analyzer.",
     license="MIT",
     entry_points={
         "console_scripts": [

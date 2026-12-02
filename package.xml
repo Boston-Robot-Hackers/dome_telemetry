@@ -4,10 +4,11 @@
   <name>dome_telemetry</name>
   <version>0.1.0</version>
   <description>
-    Standalone battery telemetry (F20). Reads the INA219 UPS and publishes
-    dome_telemetry_msgs/BatteryStats on /telemetry/battery every 60s. Launched
-    with hardware driver bringup (gendrv), independent of the control/vision/
-    voice stack.
+    Telemetry for the DOME stack. Built: standalone battery telemetry (F20),
+    which reads the INA219 UPS and publishes dome_telemetry_msgs/BatteryStats
+    on /telemetry/battery, independent of the control/vision/voice stack.
+    Planned: the shared telemetry library, its configuration, a sampler node
+    and the offline analyzer domelog.
   </description>
   <maintainer email="pitosalas@gmail.com">pitosalas</maintainer>
   <license>MIT</license>
