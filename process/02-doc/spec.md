@@ -99,8 +99,8 @@ Planned, in the stages of the design note. Nothing here is built yet.
 
 ## Launch
 
-Launched as dome2's `battery` subsystem
-(`bl dome2 robot.launch.py --options "d b"`), not tied to
+Launched by dome2's `base.launch.py`, with the drivers
+(`bl dome2 base.launch.py`), not tied to
 `dome_control`/`dome_vision`/`dome_voice` launch files. Can also be
 launched standalone via `dome_telemetry/launch/robot.launch.py`.
 

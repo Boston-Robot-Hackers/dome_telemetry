@@ -8,7 +8,7 @@
 #
 # Usage:
 #   bl dome_telemetry robot.launch.py            # this package alone
-#   bl dome2 robot.launch.py --options "d b"     # via dome2's "battery" subsystem
+#   bl dome2 base.launch.py                      # via dome2, with the drivers
 """Start the battery telemetry node.
 
 Starts `battery_telemetry_node`, which reads the INA219 UPS and publishes

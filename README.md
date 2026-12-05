@@ -31,8 +31,8 @@ colcon build --packages-select dome_telemetry
 ## Usage
 
 ```bash
-# Via dome2's "battery" subsystem:
-bl dome2 robot.launch.py --options "d b"
+# Via dome2, with the drivers:
+bl dome2 base.launch.py
 
 # Or standalone:
 bl dome_telemetry robot.launch.py

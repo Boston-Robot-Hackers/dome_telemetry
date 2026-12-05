@@ -16,8 +16,8 @@ before committing; do not substitute a generic/plugin review for it.
 
 We are developing a ROS2 package called dome_telemetry: the DOME stack's
 telemetry package. Built today: standalone battery telemetry, which dome2
-starts as its own `battery` subsystem
-(`bl dome2 robot.launch.py --options "d b"`), apart from the
+starts with the drivers
+(`bl dome2 base.launch.py`), apart from the
 control/vision/voice stack. Planned (scope widened 2026-12-02,
 `process/02-doc/design-telemetry.md`): the telemetry library and YAML every
 DOME package writes through, a sampler node, and the offline analyzer
