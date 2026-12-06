@@ -28,3 +28,12 @@ All process files live under `process/`: literate docs in
 `process/01-literate/`, project docs in `process/02-doc/`, features in
 `process/03-features/`, tasks in `process/04-tasks/`, issues in
 `process/05-issues/`, and the spec at `process/02-doc/spec.md`.
+
+## Larger project
+
+This repo is part of the DOME larger project; **dome2 is the lead repo**.
+The rank file is the only ranking of open work across the DOME packages.
+Only the user changes it: propose a change and wait.
+
+- **Rank file:** `~/ros2_ws/src/dome2/stack/backlog-rank.md`
+- **Backlog command:** `make -C ~/ros2_ws/src/dome2 backlog`
