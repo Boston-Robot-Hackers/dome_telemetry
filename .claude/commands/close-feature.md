@@ -1,12 +1,12 @@
 ---
-allowed-tools: Read Edit Glob Bash(mv *)
+allowed-tools: Read Edit Glob Bash(mv *) Bash(make *)
 ---
 Close out feature: $ARGUMENTS (an `NN` or `FNN`)
 
 1. Find `process/03-features/notdone/FNN-*.md` and
    `process/04-tasks/notdone/TFNN-*.md` for that number. If either is missing,
    stop and report it.
-2. Confirm every task in the `TFNN` file is marked done. If any are not, stop
+2. Confirm every step in the `TFNN` file's `## Status` table is marked done. If any are not, stop
    and list what's outstanding instead of closing.
 3. Confirm a full test suite exists for the feature and run it. If tests are
    missing or failing, stop — per `.claude/process.md`, a feature is not closed
@@ -15,5 +15,9 @@ Close out feature: $ARGUMENTS (an `NN` or `FNN`)
 5. On the feature file, set `Done: yes`, `Tests Written: yes`, `Test Passing: yes`.
 6. Move the feature file from `process/03-features/notdone/` to
    `process/03-features/done/`.
+7. If CLAUDE.md says this repo is part of a larger project, run the backlog
+   command it names. If its `CHECK` section lists the closed feature as
+   "ranked but not open", propose deleting its block from the rank file and
+   wait for the user's answer.
 
 Report what moved and what tests ran.

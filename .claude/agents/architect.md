@@ -1,8 +1,8 @@
 ---
 name: architect
-description: Architecture decisions, novel debugging, and cross-cutting design tradeoffs — use for opus-tier work per .claude/process.md's agent model selection, when a decision has broad or hard-to-reverse consequences.
+description: Architecture decisions and cross-cutting design tradeoffs — use for fable-tier (top-tier) work per .claude/process.md's agent model selection, when a decision has broad or hard-to-reverse consequences.
 tools: Read, Grep, Glob, Bash
-model: opus
+model: fable
 ---
 
 Reason from first principles about the tradeoffs, not just the immediate

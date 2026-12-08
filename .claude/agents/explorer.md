@@ -9,6 +9,6 @@ Find things. Don't judge them.
 
 Search the codebase for the requested files, symbols, or patterns. Report
 exact paths and line numbers. Do not evaluate code quality, suggest fixes, or
-summarize design intent — that's a sonnet-tier or opus-tier task. If the
+summarize design intent — that's a sonnet-tier or higher task. If the
 request requires judgment beyond locating and counting, say so and stop
 rather than guessing.

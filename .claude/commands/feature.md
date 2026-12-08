@@ -17,8 +17,9 @@ Create a new feature and its matching task file for: $ARGUMENTS
 5. Copy `process/04-tasks/template.md` to
    `process/04-tasks/notdone/TFNN-<slug>.md`. Break the
    feature into concrete, testable steps per `.claude/process.md`'s tasks rules:
-   every step gets a test where feasible (record why when not), include a
-   dedicated test-writing task, and never include a "regenerate literate docs"
+   every step says what its test will check where feasible (record why when
+   not); the tests are written once, in a dedicated test-writing task, after
+   the behaviour has settled; and never include a "regenerate literate docs"
    task.
 
 **Process gate:** After both files are created, stop and present the plan. Do
