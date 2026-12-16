@@ -1,67 +1,138 @@
-You are an expert in literate programming. Convert the following program (Python, JavaScript, or any other language) 
-into a literate programming document in Markdown format. Use mermaid for diagrams.
+Write a literate programming document, in Markdown, for the source files named
+(Python, JavaScript or any other language). The reader is a thoughtful
+programmer who is new to this code. Explain its design, intent and logic as a
+narrative, not as a comment-by-comment translation.
 
-Structure the document as a narrative that a thoughtful programmer would want 
-to read — not a comment-by-comment translation, but a coherent explanation of 
-the program's design, intent, and logic.
+# What to say
 
-Think of it as a true interactive lesson about algorithms, data structures and the way this code uses them.
+* Begin with what the program does and why it exists.
+* Organize by concept, not by the order of the code.
+* Explain the *why*: design decisions, trade-offs, assumptions, anything
+  non-obvious. Do not restate what the code already makes plain.
+* Pick the few decisions the design rests on. Fewer, sharper points beat
+  complete coverage.
+* Explain an algorithm or data structure (theory, complexity, the name of the
+  technique) where a competent reader would need it, not as a matter of course.
+* Where several modules work together, show how the pieces fit and how control
+  and data move between them.
 
-Add a section at the end with observation on how the code can be improved in clarity, features, performance or any other ways.
+# Describe the code as it is now
 
-Length & density: be thorough but skimmable, not terse. Prefer fewer,
-sharper points over exhaustive ones — pick the load-bearing design
-decisions per module rather than commenting on every line — but don't
-compress everything into a handful of dense paragraphs either. A prose
-section should not restate what the adjacent code block already makes
-obvious; only add prose where it explains something the code doesn't.
-Cap the closing observations list at 3-6 items.
+* No dates, earlier designs, renamed or deleted files.
+* No feature, issue, task or run numbers.
+* No plans. What is coming belongs in the backlog.
+* If a past mistake explains a present choice, give it as a reason or a
+  rejected alternative, in the present tense.
+* **Test:** a reader who has never seen an earlier version cannot tell that
+  there was one.
 
-Formatting for skimmability:
-- Short paragraphs: 2-4 sentences each, one idea per paragraph.
-- Use bulleted/numbered lists for anything enumerable (steps, cases,
-  trade-offs, alternatives) instead of folding them into prose.
-- Use **bold** for key terms and load-bearing phrases, *italics* for
-  emphasis or naming a pattern/technique, so a reader scanning the page
-  can pick up the throughline without reading every sentence.
-- Prefer several short, clearly-headed subsections over one long
-  undifferentiated one.
+Not this: "Until November there was a wrapper file per package. They were
+deleted because they added a hop."
 
-Guidelines:
-- Begin with a brief introduction explaining what the program does and why
-- Organize sections around concepts and ideas, not necessarily the order 
-  of the code
-- Use prose to explain the *why* and *design decisions*, not just the *what*
-- Embed code blocks inline within the narrative at the point where they 
-  are discussed
-- Each code block should be preceded by prose that motivates it
-- Call out any non-obvious choices, tradeoffs, or assumptions
-- Where appropriate, go beyond the source code and its comments: add insights or
-  explanations of the underlying algorithms or data structures (e.g. the theory,
-  complexity, or the classic technique the code implements) that a reader would
-  benefit from but that the code itself does not spell out
-- For more complex packages, where appropriate include a technical and
-  architectural design overview (how the pieces fit together, the key
-  abstractions, and the data/control flow across modules)
+This: "There is no wrapper file per package: a wrapper adds a hop and nothing
+else."
 
-Output format: a single Markdown document with alternating prose and fenced code blocks in the program's language. Include diagrams of flow, algorithm, interesting or tricky data structures. Do not include the full program text. Put the file in the `process/01-literate/` directory.
+# Be accurate
 
-Filename: prefix with a two-digit number so files sort in logical reading sequence (e.g. `01-base_api.md`, `07-robot_controller.md`). Choose the number to reflect dependency order — foundational modules first, higher-level orchestration last. Number those that are sort of trivial or self evident as appendicixes as X01, X02 etc.
+* Every statement about behaviour comes from source you have read, not from a
+  name, a comment or an older version of the doc. Where a comment and the code
+  disagree, describe the code and report the disagreement to the user.
+* Quote code exactly. Mark anything left out with `...`. The only text you may
+  add is the In/Out comment (*Code blocks*, below).
+* Numbers (timeouts, limits, defaults) match the source.
+* Say so in the text when something is your inference, or depends on how a
+  library works inside and you have not checked it.
 
-Frontmatter: begin every file with YAML frontmatter containing `version` (start at `1.0`) and `generated` (ISO 8601 date). Example:
+# Form
+
+* Short paragraphs: 2 to 4 sentences, one idea each.
+* Lists or tables for anything enumerable.
+* Several short sections with clear headings, not one long one.
+* **Bold** for key terms and the points that matter most; *italics* for
+  emphasis or to name a technique.
+* Put each code block where it is discussed, after the prose that motivates
+  it. Never include the full program text.
+* Use a mermaid diagram where flow, structure or timing is easier to see than
+  to read. A trivial module needs none.
+
+Length, for the source a doc covers. In/Out comments don't count. If a doc
+needs more, split it.
+
+| Source | Words |
+|---|---|
+| under 100 lines | 150 to 500 |
+| 100 to 300 lines | 500 to 1,200 |
+| over 300 lines, or several modules | 1,200 to 2,500 |
+
+# Code blocks
+
+Quote only the critical code that is a little subtle. Start each such block
+with a comment that explains its inputs and its result:
+
+```python
+# In:  boundary      the free cells that touch an unknown cell
+#      buffer_cells  how many rings to step inward; 0 skips the loop
+# Out: is_frontier   the set of cell indices in the last ring
+#
+# ring is the current layer. claimed is every cell in any layer so far.
+claimed: set[int] = set(boundary)
+...
+```
+
+* Say what each value *means*, with its unit and any special value (`None`, 0,
+  `inf`). The type alone is not an explanation.
+* For code from the middle of a function, `In` is the variables it uses and
+  `Out` is the one it produces. Add a line on any working variable that is hard
+  to follow.
+* A block with several functions gets one comment above each function that
+  needs it.
+* Skip the comment where the inputs and result are obvious.
+* **These comments live only in the doc.** Do not add them to the source.
+
+# Observations
+
+End with `## Observations`: at most 6 points on how the design could be
+clearer, faster or more capable. Trivial modules may have none.
+
+* Each one is about the code as it stands, and says what would be better.
+* A real bug is not an observation. Report it to the user, to be filed as an
+  issue.
+
+# The file
+
+* It goes in `process/01-literate/`, named `NN-<topic>.md`. Numbers follow
+  dependency order: foundations first, orchestration last.
+* Trivial or self-evident modules are appendices: `XNN-<topic>.md`.
+* A new doc takes the next free number. Never renumber a doc or reuse a
+  number.
+* Every module has exactly one home doc. Modules share a doc when neither
+  makes sense without the other. Other docs may mention a module, but that
+  does not cover it.
+* `00-overview.md` is the theory of operation and the reading guide. It covers
+  no module.
+
+Frontmatter:
 
 ```yaml
 ---
 version: "1.0"
 generated: "2026-05-04"
+covers:
+  - dome2/save_map.py
 ---
 ```
-# If I ask you to create the final assembly literate pdf then do this:
 
-1. Write a 00-overview.md which contains a "theory of operation" and a way for the reader to understand the package
-2. Use pandoc to create a pdf from specifically all the numbered chapters not the appendices
-3. Put them in numerical order and generate a command for example like this: 
+* `covers`: the source files this doc is the home of, as paths from the repo
+  root. Empty (`[]`) for the overview and other docs about the package as a
+  whole; check those by hand, since they never show up as stale.
+* `generated`: the ISO date the doc was last checked against its source.
+* `version`: starts at `1.0`; goes up whenever the text changes.
 
-pandoc file.md file2.md -o literate.pdf --pdf-engine=xelatex \
-  -V monofont="Fira Code"
+# Updating a doc
 
+* Read the whole doc and the current source, not just the diff.
+* Rewrite the sections the change affects. Do not append a section that says
+  what changed.
+* Remove what is no longer true, including observations that no longer apply.
+* Check the finished doc against this whole prompt, length and limits
+  included.
