@@ -10,7 +10,7 @@ The DOME stack's telemetry package. It has two parts:
   tool that reads it. Design: `process/02-doc/design-telemetry.md`.
 
 **This package depends on no other DOME package** except
-`dome_telemetry_msgs`. Other packages depend on it, never the reverse.
+`dome_telemetry_msgs` and `dome_common`. Other packages depend on it, never the reverse.
 
 ## Scope: stack telemetry
 

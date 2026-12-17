@@ -2,7 +2,13 @@
 
 ## Open
 
-### Pick up here (2026-12-02) — scope widened to stack telemetry; F04 filed
+### Status when we left off (2026-12-17)
+
+- **`dome_home()` now comes from the new package `dome_common`** (dome2's TF23.3).
+  Build it with this package, or base's battery node does not start. Not yet run
+  on the robot.
+
+### Where the work stands (2026-12-02): scope widened to stack telemetry
 
 - **Scope widened** (`spec.md`, `CLAUDE.md`): this is now the DOME stack's
   telemetry package. Built: the battery node. Planned: a telemetry library
@@ -13,7 +19,8 @@
 - **F04 (`domelog`, stage 1) is filed and not approved.** It reads today's
   files as they are; no writer changes. Companion: `dome_nav` F43, the
   `report`, `filters` and `replay` plug-in.
-- **Rule from the design:** this package imports no other DOME package.
+- **Rule from the design:** this package imports no other DOME package, except
+  `dome_common` and the message packages.
 
 **Next:** on "go", TF04.0: agree the output prototypes (`timeline` and the
 battery summary are in the task file; `runs` and `check` still to mock up).

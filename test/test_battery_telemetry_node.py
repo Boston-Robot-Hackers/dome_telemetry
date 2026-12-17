@@ -21,7 +21,6 @@ from dome_telemetry.nodes.battery_telemetry_node import (
     BatteryTelemetryNode,
     build_battery_stats,
     build_telemetry_record,
-    dome_home,
     telemetry_file_path,
 )
 from dome_telemetry.pi_power import ThrottleState
@@ -72,16 +71,6 @@ def test_build_telemetry_record_is_valid_single_line_json():
         "power_w": 6.0,
         "percent": 83.3,
     }
-
-
-def test_dome_home_defaults_to_dot_dome(monkeypatch):
-    monkeypatch.delenv("DOME_HOME", raising=False)
-    assert dome_home() == os.path.expanduser("~/.dome")
-
-
-def test_dome_home_honors_env_override(monkeypatch, tmp_path):
-    monkeypatch.setenv("DOME_HOME", str(tmp_path))
-    assert dome_home() == str(tmp_path)
 
 
 def test_telemetry_file_path_creates_dir_and_uses_mm_dd(monkeypatch, tmp_path):

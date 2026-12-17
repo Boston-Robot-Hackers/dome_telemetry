@@ -17,6 +17,7 @@
   <depend>std_msgs</depend>
   <depend>ament_index_python</depend>
   <depend>dome_telemetry_msgs</depend>
+  <exec_depend>dome_common</exec_depend>
 
   <test_depend>python3-pytest</test_depend>
 

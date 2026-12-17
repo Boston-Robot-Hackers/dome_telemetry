@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 # battery_telemetry_node — ROS2 node: read INA219 UPS, publish /telemetry/battery
 # Author: Pito Salas and Claude Code
+# Version: 1
+# Created: 2026-12-17
+# Updated: 2026-12-17
 # Open Source Under MIT license
 """Feature F01/F20 standalone battery telemetry node.
 
@@ -31,6 +34,7 @@ import subprocess
 import time
 
 import rclpy
+from dome_common.files import dome_home
 from dome_telemetry_msgs.msg import BatteryStats
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
@@ -40,11 +44,6 @@ from dome_telemetry.ups_status import SocEstimator, read_ups_stats
 
 DEFAULT_PUBLISH_INTERVAL_S = 0.5
 DEFAULT_FILE_APPEND_INTERVAL_S = 10.0
-
-
-def dome_home() -> str:
-    """Return DOME_HOME path, expanding ~ if needed. Default: ~/.dome."""
-    return os.path.expanduser(os.environ.get("DOME_HOME", "~/.dome"))
 
 
 def telemetry_file_path(now_fn=time.localtime) -> str:

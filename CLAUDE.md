@@ -22,7 +22,7 @@ control/vision/voice stack. Planned (scope widened 2026-12-02,
 `process/02-doc/design-telemetry.md`): the telemetry library and YAML every
 DOME package writes through, a sampler node, and the offline analyzer
 `domelog`. This package depends on no other DOME package except
-`dome_telemetry_msgs`.
+`dome_telemetry_msgs` and `dome_common`.
 
 All process files live under `process/`: literate docs in
 `process/01-literate/`, project docs in `process/02-doc/`, features in
