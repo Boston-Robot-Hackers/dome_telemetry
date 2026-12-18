@@ -24,12 +24,13 @@
 
 # larger projects
 * A *larger project* is several repos that make one product, each with its own `process/` folder and its own feature and issue numbers. One of them is the **lead repo**. CLAUDE.md in every repo of the project says so, and names the lead repo, the **rank file** and the **backlog command**. A repo whose CLAUDE.md says none of this is not part of one, and this section does not apply to it.
-* **The rank file** is in the lead repo and kept by hand: the project's open work in priority order, the first item first. One `### <ID>` block per item with four lines (`Kind`, `What`, `Why`, `Now`) and a blank line between blocks. `Why` is the reason for the item's place, so it changes when the reason does.
-* **The backlog command** prints the ranked items as a numbered table, then every other open feature and issue in every repo, then a `CHECK` section. It only reads; nothing it prints is stored, so the list cannot go stale.
-* An item's project-wide ID is `<repo>/<FNN or INN>`. Numbering stays per repo. Work with no feature or issue file (a decision, a run on hardware) is a block headed `DECIDE` or `RUN`.
-* **The rank file is the only ranking across repos.** A repo's `current.md` lists what is open in that repo, unordered, and points to the rank file for the order.
-* **Only the user ranks.** Propose a change to the rank file and wait; never reorder it unasked. When a ranked item closes, propose deleting its block.
-* An unranked item marked `[new]` became open after the rank file last changed. Point these out, so the user can rank them or leave them.
+* **The rank file** is in the lead repo and kept by hand: the user's priority list of future features, at most ten, the first item first. One `### <ID>` block per feature with four lines (`Kind`, `What`, `Why`, `Now`) and a blank line between blocks. `Why` is the reason for the item's place, so it changes when the reason does.
+* **The backlog command** prints the ranked features as a numbered table, then every other open feature in every repo, then a `CHECK` section. It only reads; nothing it prints is stored, so the list cannot go stale.
+* A feature's project-wide ID is `<repo>/<FNN>`. Numbering stays per repo.
+* **Issues are never ranked.** They are technical debt: each repo lists its own open issues in its `current.md`, and the backlog command does not print them. An issue in the rank file, or an eleventh block, is a `CHECK` line.
+* **The rank file is the only ranking across repos.** A repo's `current.md` lists what is open in that repo, unordered, and points to the rank file for the order of features.
+* **Only the user ranks.** Propose a change to the rank file and wait; never reorder it unasked. When a ranked feature closes, propose deleting its block.
+* An unranked feature marked `[new]` became open after the rank file last changed. Point these out, so the user can rank them or leave them.
 * A feature that spans repos is filed in the lead repo.
 * `/start` shows the ranked table. `/close-feature` and `/checkpoint` run the backlog command and report its `CHECK` lines.
 
