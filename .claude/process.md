@@ -10,6 +10,18 @@
 * **Spend tokens on purpose.** Read the part of a file you need, not the whole file; filter or trim command output before printing it.
 * Fix visible, low-risk follow-on inconsistencies from a change in the same pass — an unfilled template placeholder, a stale cross-reference, mismatched numbering — rather than pausing to ask permission for each one separately.
 
+# decisions for the user
+* **Every decision asked of the user has an id**: `D` and a number (`D13`), wherever it is asked. The user answers and asks by id ("D13: a").
+* **One list a repo: `process/02-doc/decisions.md`**, tracked in git. It holds only the questions that apply to this repo. A question about another repo goes in that repo's list; one that spans repos goes in the lead repo's.
+* **Open questions first, oldest first**, in a table: id, date asked, question, repo, recommended, blocks. **Answered ones below**, in number order: id, question, repo, recommended, the answer and its date. A question moves down when it is answered. Nothing is deleted.
+* **Ids are the repo's own, from `D1`**, and never reused. The next is one more than the highest in the list. A decision in another repo's list is named with its repo: "dome2 D5".
+* Add a question to the list when it is asked, in chat or anywhere else. When the answer comes, record it in the list and in the feature or task file it settles.
+* Put the id first: "**D13.** Fit a start pose for `hard01` and re-score?" A message that asks two things carries two ids.
+* Every decision carries a recommendation with its reason, or the words "no recommendation".
+* **Every open question says what it blocks**: what cannot go ahead until the answer comes, or "Nothing".
+* `current.md` does not repeat the open questions; it points to the list.
+* **A decision that needs more than a line gets a note**: `process/07-runs/decisions-<date>.md` (gitignored), sent to the user, with definitions, measurements, and each decision with its options. The list's row points to it. A note stands on its own: precise, technical language (steps, thresholds, units, class and file names); every project term defined where first used; nothing that leans on the chat.
+
 # current.md
 * `process/02-doc/current.md` is read at every session start, so its size costs every session. Budget: **about 6 KB / 120 lines**.
 * It holds only `## Open`. The first subsection is `### Status when we left off (YYYY-MM-DD)`: the latest session's handoff, replaced each checkpoint. The SessionStart hook prints only that subsection.
