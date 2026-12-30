@@ -1,0 +1,15 @@
+{
+  "name": "explainers-pdf",
+  "private": true,
+  "description": "Builds the PDFs of the explainers in process/06-algorithms",
+  "scripts": {
+    "build": "node build.js"
+  },
+  "dependencies": {
+    "gray-matter": "^4.0.3",
+    "highlight.js": "^11.13.0",
+    "markdown-it": "^15.2.1",
+    "mermaid": "^13.0.0",
+    "puppeteer-core": "^26.3.0"
+  }
+}

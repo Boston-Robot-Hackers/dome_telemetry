@@ -1,0 +1,35 @@
+pre.hljs { background: #f6f8fa !important; color: #24292e !important; }
+
+.hljs-keyword  { color: #d73a49 !important; }
+.hljs-string   { color: #032f62 !important; }
+.hljs-comment  { color: #6a737d !important; font-style: italic; }
+.hljs-number   { color: #005cc5 !important; }
+.hljs-title    { color: #6f42c1 !important; }
+.hljs-built_in { color: #e30926 !important; }
+
+/* Inline code: bold dark red, with no box or background behind it. */
+:not(pre) > code { background: none !important; color: #8b0000 !important; font-weight: bold; padding: 0 !important; border: none !important; }
+
+/* Compact tables: a rule under the header and nothing between rows. */
+table { border-collapse: collapse; font-size: 0.9em; line-height: 1.25; }
+table th, table td { border: none !important; padding: 2px 8px !important; vertical-align: top; }
+table thead th { border-bottom: 1px solid #888 !important; text-align: left; }
+table tbody tr + tr > td { border-top: none !important; }
+
+/* Code a little smaller than the prose around it (the default is the same size). */
+pre code { font-size: 12px !important; line-height: 17px !important; }
+:not(pre) > code { font-size: 0.88em !important; }
+
+/* Source code blocks a little smaller than the body text. */
+pre, pre.hljs { font-size: 0.85em !important; line-height: 1.3 !important; }
+pre code, pre.hljs code { font-size: 1em !important; line-height: inherit !important; }
+
+/* Diagrams: centered, never wider than most of the page or taller than about
+   a third of it, and never split across pages. Without the height limit a tall
+   diagram moves whole to the next page and leaves the one before it empty. */
+.mermaid { text-align: center; page-break-inside: avoid; break-inside: avoid; margin: 0.6em 0; }
+.mermaid svg { max-width: 90% !important; max-height: 4.2in !important; height: auto !important; }
+
+/* Names of classes and class-like records: the definition, and every link to
+   it, bold and underlined in the color of the text around it. */
+a.def, a[href^="#"] { color: inherit !important; font-weight: bold; text-decoration: underline !important; }
